@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FootFit">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22c55e">
+<title>FootFit — Programme Football</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#263548;--border:#334155;
+  --text:#f1f5f9;--muted:#94a3b8;--dim:#475569;
+  --green:#22c55e;--gd:#16a34a;
+  --blue:#3b82f6;--amber:#f59e0b;--orange:#f97316;
+  --red:#ef4444;--purple:#a855f7;--teal:#14b8a6;--gray:#64748b;
+  --r:12px;--rs:8px;--rx:20px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── SETUP ── */
+#screen-setup{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+.setup-icon{font-size:72px;margin-bottom:20px;line-height:1}
+.setup-title{font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:6px}
+.setup-title span{color:var(--green)}
+.setup-sub{color:var(--muted);font-size:15px;margin-bottom:28px;max-width:340px}
+.setup-info{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:var(--r);padding:16px;margin-bottom:24px;text-align:left;max-width:400px;width:100%}
+.setup-info p{font-size:13px;color:var(--muted);line-height:1.6}
+.setup-info strong{color:var(--green)}
+.field-label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;text-align:left;width:100%;max-width:400px}
+.date-input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;color:var(--text);font-size:16px;width:100%;max-width:400px;margin-bottom:20px;color-scheme:dark;outline:none}
+.date-input:focus{border-color:var(--green)}
+
+/* ── APP SHELL ── */
+#screen-app{display:none;min-height:100vh;flex-direction:column}
+
+/* ── HEADER (mobile) ── */
+.app-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-ico{width:34px;height:34px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-txt{font-size:20px;font-weight:900;letter-spacing:-.5px}
+.logo-txt em{color:var(--green);font-style:normal}
+.hdr-right{text-align:right}
+.hdr-week{font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px}
+.hdr-phase{font-size:11px;color:var(--muted)}
+
+/* ── BOTTOM NAV ── */
+.app-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 6px;border:none;background:none;color:var(--dim);cursor:pointer;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;gap:3px;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.nav-btn .ni{font-size:22px;transition:transform .2s}
+.nav-btn.active{color:var(--green)}
+.nav-btn.active .ni{transform:scale(1.1)}
+
+/* ── CONTENT AREA ── */
+.app-body{flex:1;display:flex;flex-direction:column}
+.app-content{flex:1;overflow-y:auto;padding:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px) + 8px)}
+.view{display:none;animation:fadeUp .25s ease}
+.view.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);padding:16px;margin-bottom:12px}
+.card-sm{padding:12px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.b-club{background:rgba(59,130,246,.15);color:var(--blue)}
+.b-match{background:rgba(245,158,11,.15);color:var(--amber)}
+.b-force{background:rgba(249,115,22,.15);color:var(--orange)}
+.b-cardio{background:rgba(34,197,94,.15);color:var(--green)}
+.b-mobilite{background:rgba(168,85,247,.15);color:var(--purple)}
+.b-recuperation{background:rgba(20,184,166,.15);color:var(--teal)}
+.b-rest{background:rgba(100,116,139,.15);color:var(--gray)}
+.b-technique{background:rgba(14,165,233,.15);color:#0ea5e9}
+.b-vitesse{background:rgba(239,68,68,.15);color:var(--red)}
+.b-repos_actif{background:rgba(168,85,247,.15);color:var(--purple)}
+.b-mental{background:rgba(99,102,241,.15);color:#6366f1}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--r);border:none;cursor:pointer;font-size:15px;font-weight:700;transition:all .15s;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-full{width:100%}
+.btn-primary{background:var(--green);color:#0f172a}
+.btn-primary:hover{background:var(--gd)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:var(--rs)}
+.btn-timer{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+.btn-done-session{background:var(--green);color:#0f172a;width:100%;padding:15px;font-size:17px;border-radius:var(--r);border:none;cursor:pointer;font-weight:800;margin-top:4px;transition:all .2s}
+.btn-done-session:disabled{background:var(--bg3);color:var(--dim);cursor:default}
+
+/* ── TODAY / FICHE ── */
+.session-hero{border-radius:var(--r);padding:20px;margin-bottom:12px;position:relative;overflow:hidden}
+.session-hero::before{content:'';position:absolute;inset:0;opacity:.06}
+.session-hero.force::before{background:var(--orange)}
+.session-hero.cardio::before{background:var(--green)}
+.session-hero.mobilite::before{background:var(--purple)}
+.session-hero.recuperation::before{background:var(--teal)}
+.session-hero.club::before{background:var(--blue)}
+.session-hero.match::before{background:var(--amber)}
+.session-hero.rest::before{background:var(--gray)}
+.session-hero.technique::before{background:#0ea5e9}
+.session-hero.vitesse::before{background:var(--red)}
+.session-hero.repos_actif::before{background:var(--purple)}
+.session-hero.mental::before{background:#6366f1}
+.hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hero-title{font-size:22px;font-weight:900;line-height:1.1}
+.hero-time{font-size:38px;font-weight:900;color:var(--green);letter-spacing:-1px;line-height:1}
+.hero-dur{font-size:13px;color:var(--muted);margin-top:2px}
+.hero-note{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* ── EXERCISE ROWS ── */
+.ex-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.ex-row:last-child{border-bottom:none}
+.ex-row:active{background:var(--bg3);border-radius:var(--rs);margin:0 -8px;padding-left:8px;padding-right:8px}
+.ex-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ic-force{background:rgba(249,115,22,.15)}
+.ic-cardio{background:rgba(34,197,94,.15)}
+.ic-mobilite{background:rgba(168,85,247,.15)}
+.ic-recuperation{background:rgba(20,184,166,.15)}
+.ic-technique{background:rgba(14,165,233,.15)}
+.ic-vitesse{background:rgba(239,68,68,.15)}
+.ic-repos_actif{background:rgba(168,85,247,.15)}
+.ic-mental{background:rgba(99,102,241,.15)}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-weight:700;font-size:15px}
+.ex-meta{font-size:13px;color:var(--muted);margin-top:1px}
+.ex-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.check-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:14px;flex-shrink:0}
+.check-circle.done{background:var(--green);border-color:var(--green);color:#0f172a}
+
+/* ── TIPS ── */
+.tips-card{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.tips-card.match{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2)}
+.tips-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px}
+.tips-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tips-list li{font-size:14px;display:flex;gap:10px;line-height:1.5}
+.tips-list li::before{content:'→';color:var(--green);font-weight:700;flex-shrink:0}
+
+/* ── WEEK CALENDAR ── */
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.week-nav h2{font-size:17px;font-weight:800}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}
+.day-cell{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;border-radius:var(--rs);border:1px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg3);min-width:0}
+.day-cell:active{transform:scale(.95)}
+.day-cell.today{border-color:var(--green)}
+.day-cell.selected{background:var(--green);border-color:var(--green);color:#0f172a}
+.day-cell.completed{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4)}
+.day-cell.past{opacity:.5}
+.day-lbl{font-size:9px;font-weight:800;text-transform:uppercase;opacity:.7}
+.day-num{font-size:15px;font-weight:900;line-height:1}
+.day-dot{width:5px;height:5px;border-radius:50%}
+.dot-force{background:var(--orange)}
+.dot-cardio{background:var(--green)}
+.dot-mobilite{background:var(--purple)}
+.dot-recuperation{background:var(--teal)}
+.dot-club{background:var(--blue)}
+.dot-match{background:var(--amber)}
+.dot-rest{background:var(--dim)}
+.dot-technique{background:#0ea5e9}
+.dot-vitesse{background:var(--red)}
+.dot-repos_actif{background:var(--purple)}
+.dot-mental{background:#6366f1}
+
+/* ── DAY DETAIL ── */
+.day-detail-card{background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);padding:16px;margin-bottom:12px}
+
+/* ── EXERCISE LIBRARY ── */
+.search-bar{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;gap:10px;margin-bottom:12px}
+.search-bar input{background:none;border:none;color:var(--text);font-size:15px;flex:1;outline:none}
+.search-bar input::placeholder{color:var(--dim)}
+.cat-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:6px 14px;border-radius:100px;border:1px solid var(--border);background:var(--bg2);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.cat-tab.active{background:var(--green);color:#0f172a;border-color:var(--green)}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.stat-val{font-size:38px;font-weight:900;color:var(--green);line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.progress-wrap{margin-bottom:6px}
+.prog-bar{height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;background:var(--green);border-radius:4px;transition:width .5s ease}
+.heatmap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.hm-cell{aspect-ratio:1;border-radius:3px;background:var(--bg3)}
+.hm-cell.done{background:var(--green);opacity:.8}
+.hm-cell.today{background:var(--green)}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--bg2);border-radius:var(--rx) var(--rx) 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:20px;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.modal-ov.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-size:20px;font-weight:900;margin-bottom:4px}
+.modal-muscles{font-size:13px;color:var(--muted);margin-bottom:16px}
+.inst-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.inst-list li{display:flex;gap:12px;font-size:14px;line-height:1.5}
+.inst-num{width:24px;height:24px;border-radius:50%;background:rgba(34,197,94,.15);color:var(--green);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.conseil-box{background:rgba(245,158,11,.08);border-left:3px solid var(--amber);padding:12px 14px;border-radius:0 var(--rs) var(--rs) 0;font-size:14px;color:var(--muted)}
+.conseil-box strong{color:var(--amber);display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+
+/* ── TIMER MODAL ── */
+.timer-display{font-size:80px;font-weight:900;text-align:center;letter-spacing:-4px;line-height:1;margin:20px 0;font-variant-numeric:tabular-nums;color:var(--text);transition:color .3s}
+.timer-display.warn{color:var(--amber)}
+.timer-display.fin{color:var(--green)}
+.timer-label{text-align:center;font-size:14px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.timer-btns{display:flex;gap:10px}
+
+/* ── CELEBRATION ── */
+.celebration{text-align:center;padding:24px 16px}
+.celeb-icon{font-size:64px;margin-bottom:12px}
+.celeb-title{font-size:24px;font-weight:900;margin-bottom:6px}
+.celeb-sub{font-size:15px;color:var(--muted);margin-bottom:20px}
+
+/* ── SECTION TITLE ── */
+.section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:10px;margin-top:4px}
+
+/* ── PHASE BANNER ── */
+.phase-banner{background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(59,130,246,.08));border:1px solid rgba(34,197,94,.2);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.pb-week{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--green);margin-bottom:2px}
+.pb-name{font-size:17px;font-weight:800;margin-bottom:3px}
+.pb-desc{font-size:13px;color:var(--muted)}
+
+/* ── REST DAY ── */
+.rest-card{text-align:center;padding:32px 16px}
+.rest-icon{font-size:56px;margin-bottom:12px}
+.rest-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.rest-sub{font-size:14px;color:var(--muted)}
+
+/* ── DESKTOP ── */
+@media(min-width:900px){
+  html,body{height:100%;overflow:hidden}
+  #screen-setup{max-width:500px;margin:40px auto;height:auto;min-height:auto}
+  #screen-app{display:flex;flex-direction:row;width:100%;height:100vh;overflow:hidden}
+  .app-header{display:none}
+  /* sidebar nav */
+  .app-body{flex:1;display:flex;flex-direction:row;overflow:hidden;height:100%}
+  .app-nav{position:relative;width:230px;flex-shrink:0;height:100%;overflow-y:auto;flex-direction:column;border-top:none;border-right:1px solid var(--border);padding:16px 12px;justify-content:flex-start;gap:4px;align-items:stretch}
+  .app-nav::before{content:'FootFit';display:flex;align-items:center;height:52px;padding:0 14px;font-size:19px;font-weight:900;color:var(--text);letter-spacing:-.5px;border-bottom:1px solid var(--border);margin-bottom:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2322c55e'/%3E%3Ccircle cx='50' cy='44' r='22' fill='%230f172a'/%3E%3Cpolygon points='50,28 54,40 67,40 57,48 61,60 50,52 39,60 43,48 33,40 46,40' fill='%2322c55e'/%3E%3C/svg%3E") no-repeat 14px center/28px 28px;padding-left:52px}
+  .nav-btn{flex-direction:row;justify-content:flex-start;padding:11px 14px;border-radius:var(--r);font-size:14px;gap:12px;flex:0 0 auto}
+  .nav-btn .ni{font-size:20px}
+  .nav-btn:hover{background:var(--bg3);color:var(--text)}
+  .nav-btn.active{background:rgba(34,197,94,.12);color:var(--green)}
+  /* scrollable content zone */
+  .app-content{flex:1;overflow-y:auto;height:100%;padding:28px 36px;max-width:none}
+  .modal-ov{align-items:center}
+  .modal-sheet{border-radius:var(--r);max-width:560px;margin:0 auto;max-height:80vh}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ── SMART TIMER ── */
+.smt-hdr{text-align:center;margin-bottom:10px}
+.smt-exname{font-size:17px;font-weight:800;margin-bottom:2px}
+.smt-groupline{font-size:13px;color:var(--muted);font-weight:600}
+.smt-dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
+.smt-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:all .3s;flex-shrink:0}
+.smt-dot.done{background:var(--green)}
+.smt-dot.active{background:var(--green);opacity:.55;transform:scale(1.35)}
+.smt-badge-wrap{text-align:center;margin-bottom:4px}
+.smt-badge{display:inline-block;padding:8px 24px;border-radius:100px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;transition:all .3s}
+.smt-badge.effort{background:rgba(249,115,22,.15);color:var(--orange)}
+.smt-badge.rest{background:rgba(20,184,166,.15);color:var(--teal)}
+.smt-badge.reps{background:rgba(34,197,94,.15);color:var(--green)}
+.smt-reps-num{font-size:80px;font-weight:900;color:var(--green);line-height:1;text-align:center;margin:10px 0 4px}
+.smt-reps-lbl{text-align:center;font-size:15px;color:var(--muted)}
+.smt-next-lbl{text-align:center;font-size:12px;color:var(--dim);min-height:17px;margin:8px 0 4px;font-style:italic}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pop{animation:pop .4s ease}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ SETUP SCREEN ════════════════ -->
+<div id="screen-setup">
+  <div class="setup-icon">⚽</div>
+  <h1 class="setup-title">Foot<em>Fit</em></h1>
+  <p class="setup-sub">Programme 8 semaines — Technique · Physique · Mental pour progresser au football.</p>
+
+  <div class="setup-info">
+    <p>
+      <strong>Entraînements club :</strong> Mardi &amp; Jeudi 18h00–20h00<br>
+      <strong>Matchs :</strong> Samedi 15h30<br>
+      <strong>Lundi :</strong> Agilité + Technique balle (30 min)<br>
+      <strong>Mercredi :</strong> Repos actif — étirements uniquement<br>
+      <strong>Vendredi :</strong> Sprints + Renforcement poids du corps (30 min)<br>
+      <strong>Dimanche :</strong> Repos complet<br><br>
+      Programme 4 axes : Technique · Physique adapté · Tactique · Mental
+    </p>
+  </div>
+
+  <label class="field-label" for="setup-date">Date de départ du programme</label>
+  <input type="date" class="date-input" id="setup-date">
+
+  <button class="btn btn-primary btn-full" id="btn-start" style="max-width:400px;padding:15px;font-size:17px">
+    🚀 Démarrer le programme
+  </button>
+</div>
+
+<!-- ════════════════ MAIN APP ════════════════ -->
+<div id="screen-app">
+
+  <header class="app-header">
+    <div class="logo-row">
+      <div class="logo-ico">⚽</div>
+      <div>
+        <div class="logo-txt">Foot<em>Fit</em></div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-week" id="hdr-week">Semaine 1/8</div>
+      <div class="hdr-phase" id="hdr-phase">Phase 1 — Réveil</div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="app-nav">
+      <button class="nav-btn active" data-view="today"><span class="ni">📅</span><span>Aujourd'hui</span></button>
+      <button class="nav-btn" data-view="program"><span class="ni">📆</span><span>Programme</span></button>
+      <button class="nav-btn" data-view="exercises"><span class="ni">💪</span><span>Exercices</span></button>
+      <button class="nav-btn" data-view="stats"><span class="ni">📊</span><span>Suivi</span></button>
+    </nav>
+
+    <main class="app-content">
+      <div id="view-today" class="view active"></div>
+      <div id="view-program" class="view"></div>
+      <div id="view-exercises" class="view"></div>
+      <div id="view-stats" class="view"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════ EXERCISE DETAIL MODAL ════════════════ -->
+<div id="modal-ex" class="modal-ov" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-ex-body"></div>
+    <button class="btn btn-secondary btn-full" style="margin-top:16px" onclick="closeModal('modal-ex')">Fermer</button>
+  </div>
+</div>
+
+<!-- ════════════════ TIMER MODAL ════════════════ -->
+<div id="modal-timer" class="modal-ov" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="timer-label" id="timer-label">Chrono</div>
+    <div class="timer-display" id="timer-display">0:00</div>
+    <div class="timer-btns">
+      <button class="btn btn-primary" style="flex:1" id="btn-timer-start" onclick="timerToggle()">▶ Démarrer</button>
+      <button class="btn btn-secondary" onclick="timerReset()">↺ Reset</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-timer')">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SMART TIMER MODAL ════════════════ -->
+<div id="modal-smart-timer" class="modal-ov" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="smt-hdr">
+      <div class="smt-exname" id="smt-name"></div>
+      <div class="smt-groupline" id="smt-group"></div>
+    </div>
+    <div class="smt-dots" id="smt-dots"></div>
+    <div class="smt-badge-wrap"><span class="smt-badge" id="smt-badge">—</span></div>
+    <!-- Auto countdown -->
+    <div id="smt-auto-block">
+      <div class="timer-display" id="smt-display">0:00</div>
+      <div class="prog-bar" style="margin:4px 0 10px"><div class="prog-fill" id="smt-prog" style="width:100%;transition:width 1s linear"></div></div>
+    </div>
+    <!-- Reps block -->
+    <div id="smt-reps-block" style="display:none">
+      <div class="smt-reps-num" id="smt-reps-num">—</div>
+      <div class="smt-reps-lbl">répétitions</div>
+      <button class="btn btn-primary btn-full" id="smt-done-btn" onclick="smtRepsDone()" style="margin-top:16px">✓ Série terminée →</button>
+    </div>
+    <div class="smt-next-lbl" id="smt-next"></div>
+    <div class="timer-btns">
+      <button class="btn btn-primary" style="flex:1" id="smt-pause-btn" onclick="smtToggle()">▶ Démarrer</button>
+      <button class="btn btn-secondary" onclick="smtSkip()">⏭ Passer</button>
+      <button class="btn btn-ghost" onclick="smtClose()">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ COMPLETE MODAL ════════════════ -->
+<div id="modal-complete" class="modal-ov" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="celebration">
+      <div class="celeb-icon" id="celeb-icon">🎉</div>
+      <div class="celeb-title" id="celeb-title">Séance terminée !</div>
+      <div class="celeb-sub" id="celeb-sub">Bien joué, continue comme ça.</div>
+      <button class="btn btn-primary btn-full" onclick="closeModal('modal-complete')">Continuer →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════
+// EXERCISE DATABASE
+// ══════════════════════════════════════════════
+const EX = {
+  squat:{name:'Squat',emoji:'🏋️',cat:'force',muscles:'Quadriceps · Fessiers · Ischio-jambiers',
+    inst:['Pieds écartés largeur épaules, pointes légèrement ouvertes vers l\'extérieur','Descendre le dos bien droit jusqu\'à ce que les cuisses soient parallèles au sol','Genoux dans l\'axe des orteils, ne pas les laisser rentrer','Remonter en poussant sur les talons, hanches et épaules ensemble'],
+    conseil:'Gardez la poitrine haute. Inspirez en descendant, expirez en remontant. Si vous manquez de mobilité, posez les talons sur une légère surélévation.'},
+  squat_saute:{name:'Squat Sauté',emoji:'⚡',cat:'force',muscles:'Quadriceps · Fessiers · Mollets · Explosivité',
+    inst:['Position squat, pieds épaule-largeur','Descendre en squat normal','Exploser vers le haut avec les bras qui accompagnent','Atterrir doucement en fléchissant les genoux pour amortir'],
+    conseil:'L\'atterrissage silencieux = bon amorti et moins d\'impact sur les genoux. L\'accent est sur l\'explosivité du départ.'},
+  fente:{name:'Fentes Alternées',emoji:'🦵',cat:'force',muscles:'Quadriceps · Fessiers · Équilibre',
+    inst:['Debout, pieds joints, buste droit','Faire un grand pas en avant','Descendre le genou arrière vers le sol sans le toucher','Remonter et alterner les jambes'],
+    conseil:'Le genou avant ne doit pas dépasser les orteils. Dos droit, regard devant soi.'},
+  fente_sautee:{name:'Fentes Sautées',emoji:'⚡',cat:'force',muscles:'Quadriceps · Fessiers · Explosivité cardio',
+    inst:['Prendre position de fente basse','Sauter verticalement en changeant de jambe dans les airs','Atterrir en position de fente opposée','Enchaîner sans pause'],
+    conseil:'Exercice intense. Commencer lentement pour maîtriser le mouvement avant d\'accélérer. Clé pour l\'explosivité en football.'},
+  pompes:{name:'Pompes',emoji:'💪',cat:'force',muscles:'Pectoraux · Triceps · Épaules · Gainage',
+    inst:['Mains légèrement plus larges que les épaules','Corps gainé, ligne droite de la tête aux talons','Descendre jusqu\'à effleurer le sol','Remonter bras tendus, ne pas verrouiller les coudes'],
+    conseil:'Si trop difficile : genoux au sol. Si trop facile : pieds surélevés. Ne laissez jamais les hanches s\'affaisser.'},
+  burpees:{name:'Burpees',emoji:'🔥',cat:'force',muscles:'Corps entier · Cardio · Explosivité',
+    inst:['Debout, sauter les bras en l\'air','Pencher vers l\'avant, poser les mains au sol','Sauter les pieds en arrière (position pompe)','Faire une pompe (optionnel)','Sauter les pieds vers les mains et exploser vers le haut'],
+    conseil:'L\'exercice roi de la préparation physique football. Reproduit l\'effort d\'un sprint + retour au sol. Pace-toi au début.'},
+  gainage:{name:'Gainage Frontal (Planche)',emoji:'🛡️',cat:'force',muscles:'Abdominaux · Dos · Épaules · Fessiers',
+    inst:['Sur les avant-bras et les orteils','Corps parfaitement horizontal, hanches ni trop hautes ni trop basses','Contracter les abdominaux et les fessiers en même temps','Respirer normalement, regard vers le sol'],
+    conseil:'Si vous tremblez : c\'est normal, c\'est que ça travaille. Raccourcir la durée plutôt que perdre la forme.'},
+  gainage_lat:{name:'Gainage Latéral',emoji:'🛡️',cat:'force',muscles:'Obliques · Hanches · Stabilité',
+    inst:['Sur un avant-bras, pieds empilés ou décalés pour plus de stabilité','Lever les hanches : corps en ligne droite de la tête aux pieds','Maintenir la position sans laisser les hanches descendre','Alterner les côtés'],
+    conseil:'Crucial pour la stabilité en duel et les changements de direction brusques.'},
+  mollets:{name:'Élévation Mollets',emoji:'🦵',cat:'force',muscles:'Mollets · Stabilité cheville',
+    inst:['Debout, pieds écartés largeur des hanches','Monter sur la pointe des pieds','Maintenir 1 seconde en position haute','Redescendre lentement (phase excentrique importante)'],
+    conseil:'Pour plus de difficulté : debout sur une marche, talon dans le vide. Important pour les sprints et la prévention des blessures.'},
+  chaise:{name:'Chaise Murale',emoji:'🪑',cat:'force',muscles:'Quadriceps · Isométrique',
+    inst:['Dos appuyé contre un mur lisse','Descendre jusqu\'à ce que les cuisses soient parallèles au sol (90°)','Pieds à plat, genoux dans l\'axe','Maintenir la position et respirer normalement'],
+    conseil:'La brûlure des cuisses est normale et signe d\'efficacité. Excellent renforcement des quadriceps sans impact.'},
+  footing:{name:'Footing Aérobie',emoji:'🏃',cat:'cardio',muscles:'Cardio · Endurance aérobie',
+    inst:['Allure légère : vous devez pouvoir parler en courant','Fréquence cardiaque cible : 65–70% de votre FCmax','FCmax estimée = 220 − votre âge (ex: 220−25 = 195, cible 127–137)','Foulée naturelle, épaules basses, bras souples'],
+    conseil:'Si vous êtes essoufflé au point de ne plus parler : ralentissez. Cette allure aérobie est la base de l\'endurance football.'},
+  frac_30:{name:'Fractionné 30/30',emoji:'⚡',cat:'cardio',muscles:'VMA · Cardio intense · Vitesse',
+    inst:['10 min d\'échauffement footing léger','30 secondes d\'effort maximum (sprint ou course rapide)','30 secondes de récupération active (marche ou trot léger)','Enchaîner les cycles selon le programme du jour'],
+    conseil:'Reproduit exactement les accélérations d\'un match de football. C\'est l\'exercice le plus efficace pour progresser rapidement.'},
+  frac_1:{name:'Fractionné 1\'/1\'',emoji:'🔄',cat:'cardio',muscles:'VO2max · Endurance intense',
+    inst:['10 min d\'échauffement footing léger','1 minute à ~85% FCmax (fort mais pas sprint max)','1 minute de récupération footing très léger','Enchaîner les cycles'],
+    conseil:'Plus exigeant que le 30/30. Développe le VO2max (capacité aérobie maximale). À partir de la semaine 3.'},
+  corde:{name:'Corde à Sauter',emoji:'🪢',cat:'cardio',muscles:'Coordination · Cardio · Mollets',
+    inst:['Commencer par des sauts réguliers sur 2 pieds','Progresser vers l\'alternance 1 pied gauche / 1 pied droit','Varier rythme : lent pour l\'endurance, rapide pour l\'explosivité','Garder les coudes près du corps, poignets souples'],
+    conseil:'10 minutes de corde ≈ 1 km de footing pour l\'intensité cardiaque. Excellent pour la coordination balle-pied.'},
+  velo:{name:'Vélo ou Vélo Statique',emoji:'🚴',cat:'cardio',muscles:'Cardio · Low impact · Récupération active',
+    inst:['Régler la selle : jambe presque tendue en position basse','Cadence 70–90 rpm pour l\'endurance (allure conversationnelle)','Résistance modérée : effort soutenu mais sans forcer','Alternative au footing si douleurs aux genoux ou chevilles'],
+    conseil:'Idéal le dimanche après un match pour récupérer sans trop charger les articulations.'},
+  etir_ischio:{name:'Étirement Ischio-jambiers',emoji:'🧘',cat:'mobilite',muscles:'Ischio-jambiers · Bas du dos',
+    inst:['Assis au sol, jambes tendues devant soi','Pencher le buste vers l\'avant en gardant le dos droit','Saisir les mollets, chevilles ou pieds selon votre souplesse','Maintenir 30–45 secondes, respirer normalement'],
+    conseil:'Les ischio-jambiers sont la première cause de blessure au football. Étirez-les TOUS LES JOURS, même les jours de repos.'},
+  etir_hanches:{name:'Ouverture des Hanches',emoji:'🧘',cat:'mobilite',muscles:'Fléchisseurs hanches · Aine · Psoas',
+    inst:['Un genou au sol, l\'autre pied devant (position du chevalier)','Avancer doucement le bassin vers l\'avant','Sentir l\'étirement profond dans la hanche arrière','Maintenir 40–50 secondes de chaque côté'],
+    conseil:'Crucial après chaque séance. Des hanches tendues réduisent la longueur de foulée et causent des lombalgies.'},
+  mob_cheville:{name:'Mobilité Cheville',emoji:'🦶',cat:'mobilite',muscles:'Cheville · Stabilité · Prévention entorses',
+    inst:['Assis ou debout, soulever un pied','Faire des rotations complètes de la cheville (dans les deux sens)','Alternez flexion et extension maximales','Tracer l\'alphabet dans l\'air avec le pied'],
+    conseil:'Souvent négligée mais essentielle pour les appuis, les dribbles et la prévention des entorses.'},
+  etir_mollets:{name:'Étirement Mollets',emoji:'🧘',cat:'mobilite',muscles:'Mollets · Tendon d\'Achille',
+    inst:['Face à un mur, mains posées dessus','Reculer un pied, talon au sol, jambe tendue','Avancer les hanches vers le mur pour étirer','Répéter avec le genou légèrement fléchi (étire le soléaire)'],
+    conseil:'Indispensable après sprint et après match. Prévient les tendinites achilléennes fréquentes en football.'},
+  mob_dos:{name:'Mobilité Dos & Épaules',emoji:'🔄',cat:'mobilite',muscles:'Thoracique · Rhomboïdes · Épaules',
+    inst:['Rotations d\'épaules vers l\'avant puis vers l\'arrière (10 fois chaque)','Chat-vache à 4 pattes : arrondir puis creuser le dos (10 fois)','Bras croisés devant la poitrine, rotation du buste (10 fois chaque côté)','Tirer un bras dans la direction opposée à la main'],
+    conseil:'Un dos mobile améliore le jeu de tête, les passes longues et réduit les chutes en duel.'},
+  marche:{name:'Marche Active',emoji:'🚶',cat:'recuperation',muscles:'Circulation · Récupération active',
+    inst:['Marche à allure normale, pas sportive','Bras se balançant naturellement','Sortir à l\'extérieur si possible (luminosité naturelle aide la récupération)','15–30 minutes suffisent'],
+    conseil:'La meilleure récupération après un match. Élimine les déchets musculaires sans générer de nouvelle fatigue.'},
+  etir_complet:{name:'Étirements Complets',emoji:'🧘',cat:'recuperation',muscles:'Corps entier',
+    inst:['Ischio-jambiers : 45 sec / jambe','Quadriceps debout : 45 sec / jambe','Hanches (chevalier) : 45 sec / côté','Mollets : 45 sec / jambe','Adducteurs en papillon : 45 sec','Dos : chat-vache 10 rép.'],
+    conseil:'Toujours étirer après l\'effort, jamais avant à froid. Durée minimale : 10 minutes pour être efficace.'},
+  respiration:{name:'Cohérence Cardiaque',emoji:'🌬️',cat:'recuperation',muscles:'Système nerveux · Stress · Récupération',
+    inst:['Allongé sur le dos, genoux fléchis, mains sur le ventre','Inspirer 5 secondes par le nez (le ventre se gonfle)','Expirer 5 secondes par la bouche (le ventre rentre)','Répéter 18 fois (3 minutes)'],
+    conseil:'La cohérence cardiaque réduit le cortisol (hormone du stress) et accélère la récupération. 3 fois par jour est idéal.'},
+  massage:{name:'Auto-massage (Rouleau / Balle)',emoji:'💆',cat:'recuperation',muscles:'Muscles · Fascias · Récupération',
+    inst:['Rouler lentement sur chaque groupe musculaire (quadriceps, ischio, mollets, dos)','S\'arrêter 30–60 sec sur les zones tendues ou douloureuses','Pas de passage sur les articulations ni les zones osseuses','Avec une balle de tennis si pas de rouleau'],
+    conseil:'Décolle les fascias et améliore la circulation. 5 minutes suffisent pour sentir la différence.'},
+
+  // ── TECHNIQUE ──
+  jonglerie_d:{name:'Jonglerie Pied Droit',emoji:'⚽',cat:'technique',muscles:'Technique balle · Coordination · Concentration',
+    inst:['Laisser tomber le ballon et enchaîner les touches avec le pied droit','Garder le ballon à hauteur de hanche, regarder le ballon','Commencer par objectif de 10 touches consécutives','Progresser : 20, puis 30, puis pieds alternés'],
+    conseil:'La jonglerie n\'est pas juste un jonglage — c\'est de la proprioception balle-pied. 5 min par jour transforment le toucher de balle en 2 mois.'},
+  jonglerie_g:{name:'Jonglerie Pied Gauche',emoji:'🦶',cat:'technique',muscles:'Pied faible · Coordination · Technique',
+    inst:['Idem que pied droit mais avec le pied gauche (ou pied faible)','Ne pas tricher : compter uniquement les touches pied gauche','Objectif 15 touches consécutives minimum','Combiner ensuite G-D-G-D en alternance'],
+    conseil:'Le pied faible est une arme secrète. Entraîner le pied gauche 2× plus que le droit pour compenser le retard et surprendre les adversaires.'},
+  controle_mur:{name:'Contrôle Orienté Mur',emoji:'🧱',cat:'technique',muscles:'Contrôle · Réception · Orientation',
+    inst:['Face à un mur à 3–5 mètres','Lancer la balle au mur et recevoir avec contrôle orienté (1 touche de placement)','Alterner : pied droit, pied gauche, cuisse, poitrine','Enchaîner immédiatement une passe au mur après le contrôle'],
+    conseil:'Le contrôle orienté est LA compétence qui différencie un joueur de club et un joueur d\'académie. Indispensable en match pour ne pas perdre la balle.'},
+  passes_mur:{name:'Passes Mur Alternance Pieds',emoji:'🔄',cat:'technique',muscles:'Frappe · Précision · Pied faible',
+    inst:['Face au mur à 4–6 mètres','Passer la balle au mur en pied droit','Recevoir et repasser en pied gauche','Alterner systématiquement, augmenter la cadence progressivement'],
+    conseil:'Travailler à vitesse crescendo. La régularité compte plus que la vitesse : maîtrise d\'abord la précision, puis accélère.'},
+  dribble_slalom:{name:'Dribble Slalom (CG Bas)',emoji:'🏁',cat:'technique',muscles:'Dribble · Explosivité · Centre de gravité',
+    inst:['Placer 5–8 cônes espacés de 1 mètre','Slalomer en conduite de balle, centre de gravité le plus bas possible','Sortir et revenir, alterner côté de frappe','Variante : sprint entre 2 cônes + dribble lent entre les suivants'],
+    conseil:'Centre de gravité bas = meilleur équilibre et plus difficile à déséquilibrer. Commencer lentement puis augmenter la vitesse quand le geste est maîtrisé.'},
+  protection_balle:{name:'Protection Balle Dos Adversaire',emoji:'🛡️',cat:'technique',muscles:'Technique · Corps · Appuis',
+    inst:['Avec un partenaire ou un mur derrière soi','Garder la balle dos à l\'adversaire, couvrir avec le corps','Crochets gauche-droite pour se désaxer','S\'appuyer et pivoter pour se retourner'],
+    conseil:'Indispensable pour les attaquants et milieux. Le duel dos au but se gagne avec les jambes et le placement du corps, pas avec les bras.'},
+  feinte_appui:{name:'Feinte d\'Appui (Crochet)',emoji:'🪄',cat:'technique',muscles:'Dribble · Feinte · Explosivité départ',
+    inst:['Conduire la balle et faire semblant d\'aller à droite (appui sur pied droit)','Couper la balle vers la gauche avec l\'intérieur du pied gauche','Accélérer immédiatement après la feinte','Alterner : feinte droite-gauche et feinte gauche-droite'],
+    conseil:'La feinte d\'appui est la plus utilisée au niveau pro. Son efficacité vient de la vitesse du premier appui et de l\'accélération qui suit.'},
+  controle_tir:{name:'Contrôle + Tir Enchaîné',emoji:'🥅',cat:'technique',muscles:'Technique · Frappe · Enchaînement',
+    inst:['Lancer la balle vers le haut ou demander une passe à un partenaire','Contrôler en 1 touche orientée vers l\'espace de frappe','Tirer en 2e touche, frappe en force ou placement','Alterner pied droit / pied gauche, progresser en vitesse d\'exécution'],
+    conseil:'L\'enchaînement contrôle-tir est la situation la plus fréquente devant le but. La fluidité vient avec la répétition : le contrôle doit anticiper la frappe.'},
+
+  // ── VITESSE & AGILITÉ ──
+  sprint_20:{name:'Sprint 20m Départ Debout',emoji:'💨',cat:'vitesse',muscles:'Vitesse · Explosivité · Accélération',
+    inst:['Position debout, un pied légèrement devant','Au signal, partir en sprint maximum sur 20 mètres','Marche retour, repos complet entre les répétitions','Focus : les 10 premiers mètres sont les plus déterminants'],
+    conseil:'Au football, 90% des sprints font moins de 20m. La phase d\'accélération sur les 10 premiers mètres est ce qui compte le plus. Travailler les bras pour mieux accélérer.'},
+  depart_bas:{name:'Départ Bas Explosif 15m',emoji:'💥',cat:'vitesse',muscles:'Explosivité · Réaction · Puissance',
+    inst:['Position accroupie basse, mains au sol si possible','Sur signal sonore ou visuel, exploser vers l\'avant','Sprint 15 mètres maximum, tout donner','Repos complet entre les répétitions (90s minimum)'],
+    conseil:'Reproduit les démarrages après un duel au sol ou une chute. L\'aspect réaction au signal est aussi important que le physique.'},
+  sprint_30_prog:{name:'Sprint 30m Progressif',emoji:'🏃',cat:'vitesse',muscles:'VMA · Accélération progressive · Vitesse',
+    inst:['0–10m : 60% de vitesse max (mise en route)','10–20m : 80% de vitesse max (accélération)','20–30m : 100% vitesse max (vitesse de pointe)','Marche retour, récupération 2 minutes entre les répétitions'],
+    conseil:'Le sprint progressif apprend au corps à accélérer en continu, comme lors des contre-attaques ou des courses de débordement.'},
+  slalom_cones:{name:'Slalom de Cônes (Agilité)',emoji:'🔀',cat:'vitesse',muscles:'Agilité · Changements de direction · Coordination',
+    inst:['Placer 6 cônes en ligne, espacés de 1 mètre','Slalomer le plus vite possible en touchant chaque cône','Variante : slalom aller d\'un côté, retour de l\'autre','Chronométrer pour se challenger d\'une séance à l\'autre'],
+    conseil:'L\'agilité est la capacité à changer de direction sans perdre de vitesse. Clé pour éliminer les adversaires et défendre en repli.'},
+  t_drill:{name:'T-Drill (Agilité)',emoji:'⚡',cat:'vitesse',muscles:'Agilité · Déplacements latéraux · Vitesse pieds',
+    inst:['Placer 4 cônes en T : A (départ), B (avant 9m), C et D (côtés, 4,5m)','Sprint A→B, déplacement latéral B→C, B→D, retour B, recul B→A','Chronométrer chaque passage','Repos 60s, répéter 4 fois'],
+    conseil:'Le T-drill est l\'exercice de référence pour l\'agilité en sport collectif. Mesure la vitesse et la qualité des appuis dans toutes les directions.'},
+  equilibre_uni:{name:'Équilibre Unipodal',emoji:'🦅',cat:'vitesse',muscles:'Proprioception · Stabilité cheville · Coordination',
+    inst:['Tenir en équilibre sur un pied, 30 secondes','Progresser : yeux fermés, surface instable (coussin plié), avec balle','Alterner les jambes, 3 répétitions chaque côté','Variante avancée : petits sauts sur place sur un pied + stabilisation'],
+    conseil:'La proprioception prévient les entorses et améliore les appuis. Très important à 14 ans pour développer la stabilité articulaire pendant la croissance.'},
+
+  // ── MENTAL ──
+  journal_match:{name:'Journal de Match',emoji:'📓',cat:'mental',muscles:'Analyse · Mental · Progression',
+    inst:['Après chaque match ou entraînement, noter 3 choses','1 : Qu\'est-ce que j\'ai bien fait ? (toujours commencer positif)','2 : Qu\'est-ce que j\'aurais pu faire mieux ?','3 : Sur quoi je vais me concentrer à la prochaine séance ?'],
+    conseil:'Les meilleurs joueurs du monde tiennent un journal. Ce n\'est pas de l\'analyse froide — c\'est ce qui transforme l\'expérience brute en progression réelle.'},
+  routine_mentale:{name:'Routine Mentale Pré-Match',emoji:'🧠',cat:'mental',muscles:'Concentration · Confiance · Activation',
+    inst:['H-2 : Visualiser 3 actions réussies du match précédent','H-1 : Écouter ta playlist de préparation (musique dédiée)','H-0:30 : Échauffement + activation (sprints légers)','H-0:15 : Répéter ta phrase d\'activation personnelle'],
+    conseil:'La routine mentale transforme l\'anxiété pré-match en énergie positive. Faire la même routine avant chaque match crée un "interrupteur mental" de performance.'},
+  analyse_video:{name:'Analyse Vidéo Tactique',emoji:'📺',cat:'mental',muscles:'Tactique · Placement · Intelligence de jeu',
+    inst:['Regarder 10–15 min de vidéos d\'un joueur à ton poste (YouTube)','Observer ses déplacements sans ballon, ses appels, ses positionnements','Choisir 1 mouvement à reproduire à la prochaine séance','Après : noter ce que tu as voulu appliquer dans ton journal de match'],
+    conseil:'L\'analyse vidéo multiplie l\'apprentissage. Le cerveau mémorise les mouvements visuellement — c\'est de l\'entraînement sans effort physique.'},
+
+  // ── REPOS ACTIF ──
+  repos_actif_etir:{name:'Étirements Actifs Doux',emoji:'🌿',cat:'repos_actif',muscles:'Corps entier · Récupération · Souplesse',
+    inst:['Ischio-jambiers : assis jambe tendue, 45s par jambe','Fléchisseurs de hanche (chevalier) : 40s par côté','Mollets au mur : 45s par jambe','Dos en chat-vache : 10 respirations profondes','Rotation thoracique : 8 fois de chaque côté'],
+    conseil:'Le mercredi est sacré : corps et esprit récupèrent. Étirements doux uniquement, pas de renforcement. La récupération fait partie du programme au même titre que l\'effort.'}
+};
+
+// ══════════════════════════════════════════════
+// PROGRAM DATA — 6 WEEKS
+// ══════════════════════════════════════════════
+// Day index: 0=Dimanche 1=Lundi 2=Mardi 3=Mercredi 4=Jeudi 5=Vendredi 6=Samedi
+
+const PHASES = [
+  {name:'Phase 1 — Éveil & Prise de repères',desc:'Réhabituer le corps et l\'esprit à l\'effort. Technique de base, reprendre confiance en ses qualités sans se blesser.'},
+  {name:'Phase 1 — Fondations',desc:'Poser les bases solides : coordination, souplesse, technique balle et sens du rythme de travail.'},
+  {name:'Phase 2 — Construction',desc:'Augmenter progressivement les charges. Technique balle plus complexe, premier travail de vitesse.'},
+  {name:'Phase 2 — Développement',desc:'Le corps s\'adapte. La technique commence à devenir automatique. Séances plus intenses.'},
+  {name:'Phase 3 — Intensification',desc:'Introduction des feintes et dribbles avancés. Sprints intenses. Tu dois te sentir progresser sur le terrain.'},
+  {name:'Phase 3 — Pic de performance',desc:'Volume et intensité au maximum. Tout converge vers la performance. La récupération est clé.'},
+  {name:'Phase 4 — Consolidation',desc:'Consolider les acquis techniques et physiques. Moins de volume, même qualité. Affiner les détails.'},
+  {name:'Phase 4 — Finition & Confiance',desc:'Dernière ligne droite. Confirmer les progrès, renforcer la confiance mentale. Prêt pour la saison.'}
+];
+
+// Fixed days (regardless of week)
+const FIXED = {
+  2:{type:'club',title:'Entraînement Club',emoji:'⚽',time:'18:00',endTime:'20:00',
+    tips:['Arriver 10 min en avance pour t\'échauffer individuellement','Bien s\'hydrater : 500ml 2h avant + eau pendant','Repas glucides 2h avant (riz, pâtes, pain) + protéines légères','Prévenir le coach si tu ressens une douleur ou une fatigue inhabituelle']},
+  4:{type:'club',title:'Entraînement Club',emoji:'⚽',time:'18:00',endTime:'20:00',
+    tips:['Jeudi = dernier entraînement avant le match : reste à 80% de ton max','Étirements complets après la séance pour récupérer pour samedi','Boire 1,5L d\'eau dans la soirée','Privilégier une nuit de sommeil de 8h cette nuit']},
+  6:{type:'match',title:'MATCH',emoji:'🏆',time:'15:30',
+    tips:['12h30 — Repas : riz ou pâtes + poulet ou poisson (pas de sauce lourde)','Routine mentale : visualise 3 actions que tu veux réussir aujourd\'hui','15h10 — Échauffement : 10 min footing léger + étirements dynamiques + 3 sprints','Après le match : note dans ton journal — 1 chose bien, 1 chose à améliorer','Récupération : étirements 10 min + eau + dormir 8h']}
+};
+
+// Variable days by week [weekIndex][dayOfWeek]
+// 0=Dimanche 1=Lundi 3=Mercredi 5=Vendredi
+// Lundi=Technique+Agilité · Mercredi=Repos actif · Vendredi=Sprints+Renforcement · Dimanche=Repos complet
+const VAR = [
+  // ── Semaine 1 ── Éveil & Prise de repères
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Récupération totale. Le muscle se construit pendant le repos.'},
+    1:{type:'technique',title:'Technique de Base',emoji:'⚽',dur:30,note:'Première séance balle. Focus sur la qualité des gestes, pas la vitesse.',
+      exs:[{id:'jonglerie_d',s:3,r:15,rest:30,note:'Objectif 15 touches consécutives'},{id:'jonglerie_g',s:3,r:10,rest:30,note:'Objectif 10 touches côté faible'},{id:'controle_mur',s:3,r:10,rest:30,note:'Pied droit puis pied gauche'},{id:'equilibre_uni',s:2,d:30,rest:20,note:'30s par pied'}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Étirements doux uniquement. Pas d\'effort, juste de la récupération.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Enchaîner les étirements sans forcer'}]},
+    5:{type:'vitesse',title:'Sprints Introduction',emoji:'💨',dur:30,note:'Premières accélérations. Qualité des appuis avant tout.',
+      exs:[{id:'sprint_20',s:4,r:1,rest:90,note:'4× 20m, récup complète'},{id:'equilibre_uni',s:2,d:30,rest:20,note:'Proprioception'},{id:'gainage',s:2,d:30,rest:30,note:'Gainage léger'},{id:'pompes',s:2,r:10,rest:45,note:''}]}
+  },
+  // ── Semaine 2 ── Fondations
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Récupération complète après le match.'},
+    1:{type:'technique',title:'Technique + Passes',emoji:'⚽',dur:30,note:'Introduire le jeu avec le mur. Alterner les deux pieds.',
+      exs:[{id:'jonglerie_d',s:3,r:20,rest:30,note:''},{id:'jonglerie_g',s:3,r:15,rest:30,note:''},{id:'passes_mur',s:4,r:15,rest:20,note:'Alterner D/G systématiquement'},{id:'controle_mur',s:3,r:12,rest:30,note:''}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Mercredi = récupération. Corps et tête au repos.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Insister sur les hanches et ischio'}]},
+    5:{type:'vitesse',title:'Sprints 20m + Renforcement',emoji:'💨',dur:30,note:'Augmenter légèrement le volume de sprints.',
+      exs:[{id:'sprint_20',s:5,r:1,rest:90,note:'5× 20m'},{id:'slalom_cones',s:3,r:1,rest:60,note:'Slalom cônes agilité'},{id:'squat',s:3,r:15,rest:60,note:'Poids du corps uniquement'},{id:'gainage',s:2,d:35,rest:30,note:''}]}
+  },
+  // ── Semaine 3 ── Construction
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Repos total — profites-en pour lire sur la tactique.'},
+    1:{type:'technique',title:'Dribble & Slalom',emoji:'🏁',dur:35,note:'Introduction du dribble orienté. Centre de gravité bas.',
+      exs:[{id:'dribble_slalom',s:4,r:1,rest:45,note:'Aller-retour slalom'},{id:'jonglerie_d',s:3,r:25,rest:30,note:''},{id:'jonglerie_g',s:3,r:20,rest:30,note:''},{id:'passes_mur',s:3,r:20,rest:20,note:'Cadence plus rapide'},{id:'equilibre_uni',s:2,d:35,rest:20,note:''}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Récupération active. Prendre soin des chevilles.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Insister sur mobilité cheville'}]},
+    5:{type:'vitesse',title:'Départs Explosifs',emoji:'💥',dur:35,note:'Travailler les démarrages bas — situation de match.',
+      exs:[{id:'depart_bas',s:5,r:1,rest:90,note:'5× 15m départ accroupi'},{id:'sprint_20',s:4,r:1,rest:90,note:'4× 20m'},{id:'fente',s:3,r:10,rest:60,note:'Poids du corps'},{id:'gainage_lat',s:2,d:30,rest:20,note:''}]}
+  },
+  // ── Semaine 4 ── Développement
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Semaine chargée — récupérer à fond.'},
+    1:{type:'technique',title:'Dribble + Passes Cadencées',emoji:'⚽',dur:35,note:'Enchaîner les gestes plus vite. La précision d\'abord.',
+      exs:[{id:'dribble_slalom',s:5,r:1,rest:40,note:'Chronométrer pour progresser'},{id:'passes_mur',s:4,r:20,rest:15,note:'Cadence soutenue'},{id:'controle_mur',s:4,r:15,rest:25,note:'Pied gauche priorité'},{id:'journal_match',d:5,note:'Écrire 3 points après la séance'}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Jamais d\'effort le mercredi. C\'est une règle.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Corps entier, 45s par position'}]},
+    5:{type:'vitesse',title:'Sprints Progressifs + Circuit',emoji:'🏃',dur:35,note:'Introduction du sprint progressif sur 30m.',
+      exs:[{id:'sprint_30_prog',s:4,r:1,rest:120,note:'4× 30m progressif'},{id:'t_drill',s:4,r:1,rest:60,note:'T-Drill chronométré'},{id:'pompes',s:3,r:12,rest:45,note:''},{id:'gainage',s:3,d:40,rest:30,note:''}]}
+  },
+  // ── Semaine 5 ── Intensification
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Semaine intense à venir. Recharge les batteries.'},
+    1:{type:'technique',title:'Feintes & Protection Balle',emoji:'🪄',dur:35,note:'Travail des gestes de match les plus utilisés.',
+      exs:[{id:'feinte_appui',s:5,r:1,rest:40,note:'5 feintes chaque côté'},{id:'protection_balle',s:4,d:30,rest:30,note:'30s de duel avec mur/partenaire'},{id:'dribble_slalom',s:4,r:1,rest:35,note:'Slalom en accélération'},{id:'routine_mentale',d:5,note:'Visualisation avant la séance'}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Récupération — la progression se fait pendant le repos.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Insister sur hanches et mollets'}]},
+    5:{type:'vitesse',title:'Circuit Vitesse Intensif',emoji:'⚡',dur:35,note:'Semaine d\'intensification. Donner le max sur chaque sprint.',
+      exs:[{id:'depart_bas',s:5,r:1,rest:90,note:''},{id:'sprint_30_prog',s:4,r:1,rest:120,note:''},{id:'slalom_cones',s:4,r:1,rest:50,note:''},{id:'squat_saute',s:3,r:8,rest:90,note:'Poids du corps'}]}
+  },
+  // ── Semaine 6 ── Pic de performance
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Pic de forme cette semaine. Repos = arme secrète.'},
+    1:{type:'technique',title:'Feinte + Contrôle-Tir',emoji:'🥅',dur:35,note:'Enchaînements techniques de match. Qualité max.',
+      exs:[{id:'feinte_appui',s:5,r:1,rest:35,note:'Vitesse maximale'},{id:'controle_tir',s:5,r:1,rest:40,note:'Enchaîner sans pause'},{id:'protection_balle',s:4,d:35,rest:25,note:''},{id:'analyse_video',d:10,note:'Analyser un joueur à ton poste'}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Récupération soignée — semaine intense.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Toutes les chaînes musculaires'}]},
+    5:{type:'vitesse',title:'Sprints de Match',emoji:'💨',dur:35,note:'Reproduire les efforts du match. Récupération complète entre les séries.',
+      exs:[{id:'sprint_20',s:6,r:1,rest:90,note:'6× 20m pleine vitesse'},{id:'t_drill',s:4,r:1,rest:60,note:''},{id:'gainage',s:3,d:50,rest:30,note:''},{id:'gainage_lat',s:3,d:40,rest:20,note:''}]}
+  },
+  // ── Semaine 7 ── Consolidation
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'😴',note:'Consolider les acquis. Récupérer pour finir fort.'},
+    1:{type:'technique',title:'Enchaînements Complets',emoji:'⚽',dur:35,note:'Enchaîner tous les gestes appris. Fluidité et automatisme.',
+      exs:[{id:'jonglerie_d',s:2,r:30,rest:20,note:''},{id:'jonglerie_g',s:2,r:25,rest:20,note:''},{id:'dribble_slalom',s:4,r:1,rest:35,note:''},{id:'feinte_appui',s:4,r:1,rest:35,note:''},{id:'controle_tir',s:4,r:1,rest:40,note:''},{id:'journal_match',d:5,note:'Bilan mi-programme'}]},
+    3:{type:'repos_actif',title:'Repos Actif',emoji:'🌿',dur:20,note:'Étirements et récupération avant la dernière ligne droite.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Bien insister sur ischio et mollets'}]},
+    5:{type:'vitesse',title:'Renforcement Corps Entier',emoji:'🔥',dur:35,note:'Séance physique complète. Maintenir le niveau acquis.',
+      exs:[{id:'sprint_30_prog',s:4,r:1,rest:120,note:''},{id:'squat_saute',s:3,r:10,rest:90,note:''},{id:'burpees',s:3,r:8,rest:90,note:'Corps entier'},{id:'gainage',s:3,d:50,rest:30,note:''}]}
+  },
+  // ── Semaine 8 ── Finition & Confiance
+  {
+    0:{type:'rest',title:'Repos Complet',emoji:'🌟',note:'Dernière semaine. Confiance, énergie, concentration.'},
+    1:{type:'technique',title:'Séance Technique Bilan',emoji:'⚽',dur:30,note:'Bilan technique du programme. Compare-toi à la semaine 1.',
+      exs:[{id:'jonglerie_d',s:2,r:30,rest:20,note:'Record personnel ?'},{id:'jonglerie_g',s:2,r:25,rest:20,note:''},{id:'passes_mur',s:3,r:20,rest:15,note:''},{id:'dribble_slalom',s:3,r:1,rest:35,note:''},{id:'routine_mentale',d:10,note:'Préparer mentalement la fin de programme'}]},
+    3:{type:'repos_actif',title:'Repos Actif Final',emoji:'🌿',dur:20,note:'Dernière séance de récupération du programme.',
+      exs:[{id:'repos_actif_etir',d:20,note:'Prendre le temps, c\'est le dernier'}]},
+    5:{type:'vitesse',title:'Vitesse Légère + Mental',emoji:'💨',dur:25,note:'Séance légère — garder les jambes fraîches pour le match.',
+      exs:[{id:'sprint_20',s:4,r:1,rest:90,note:'Qualité, pas quantité'},{id:'equilibre_uni',s:2,d:35,rest:20,note:''},{id:'journal_match',d:10,note:'Bilan complet du programme 8 semaines'}]}
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const KEY = 'footfit_v2';
+let S = load();
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || defaults(); }
+  catch(e){ return defaults(); }
+}
+function defaults(){
+  return {startDate:null,done:{},setup:false};
+}
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(S));
+}
+
+// ══════════════════════════════════════════════
+// DATE UTILS
+// ══════════════════════════════════════════════
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function addDays(str, n){
+  const d = new Date(str + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dow(str){ return new Date(str + 'T12:00:00').getDay(); }
+function weekNum(str){
+  if(!S.startDate) return 1;
+  const ms = new Date(str+'T12:00:00') - new Date(S.startDate+'T12:00:00');
+  return Math.min(Math.max(Math.floor(ms / 604800000) + 1, 1), 8);
+}
+function fmtDate(str){
+  const d = new Date(str+'T12:00:00');
+  return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+function fmtShort(str){
+  const d = new Date(str+'T12:00:00');
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+const DAY_SHORT = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+
+function getDayData(str){
+  const d = dow(str);
+  if(FIXED[d]) return FIXED[d];
+  const w = weekNum(str);
+  const v = VAR[w-1]?.[d];
+  return v || {type:'rest',title:'Repos',emoji:'😴',note:''};
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+let currentView = 'today';
+let programWeekOffset = 0;
+let exFilter = 'all';
+let exSearch = '';
+
+function navigate(v){
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('view-'+v);
+  if(el){ el.classList.add('active'); renderView(v); }
+  document.querySelector(`.nav-btn[data-view="${v}"]`)?.classList.add('active');
+  document.querySelector('.app-content')?.scrollTo(0, 0);
+}
+
+function renderView(v){
+  if(v==='today') renderToday();
+  else if(v==='program') renderProgram();
+  else if(v==='exercises') renderExercises();
+  else if(v==='stats') renderStats();
+}
+
+// ══════════════════════════════════════════════
+// RENDER TODAY
+// ══════════════════════════════════════════════
+function renderToday(){
+  const str = todayStr();
+  const data = getDayData(str);
+  const wn = weekNum(str);
+  const phase = PHASES[wn-1];
+  const el = document.getElementById('view-today');
+
+  document.getElementById('hdr-week').textContent = `Semaine ${wn}/8`;
+  document.getElementById('hdr-phase').textContent = phase?.name || '';
+
+  let html = '';
+
+  // Phase banner
+  html += `<div class="phase-banner">
+    <div class="pb-week">📅 ${fmtDate(str).replace(/^\w/,c=>c.toUpperCase())} · Semaine ${wn}/8</div>
+    <div class="pb-name">${phase?.name || ''}</div>
+    <div class="pb-desc">${phase?.desc || ''}</div>
+  </div>`;
+
+  if(data.type === 'rest'){
+    html += renderRestCard(data, str);
+  } else if(data.type === 'club'){
+    html += renderClubCard(data, str, 'club');
+  } else if(data.type === 'match'){
+    html += renderClubCard(data, str, 'match');
+  } else {
+    html += renderWorkoutCard(data, str);
+  }
+
+  el.innerHTML = html;
+  bindTodayEvents(str, data);
+}
+
+function renderRestCard(data, str){
+  const msgs = [
+    'Le repos est aussi de l\'entraînement. Tes muscles récupèrent et se reconstruisent.',
+    'Une bonne nuit de sommeil vaut plus qu\'une séance supplémentaire.',
+    'Profite de cette journée — demain tu repars plus fort.',
+    'Hydrate-toi bien et mange équilibré même les jours sans séance.'
+  ];
+  const msg = msgs[new Date(str).getDate() % msgs.length];
+  let upcoming = '';
+  for(let i=1;i<=3;i++){
+    const next = addDays(str,i);
+    const nd = getDayData(next);
+    if(nd.type !== 'rest'){
+      upcoming += `<div class="ex-row" style="cursor:default">
+        <div class="ex-ico ic-${nd.cat||nd.type}">${nd.emoji||'📅'}</div>
+        <div class="ex-info"><div class="ex-name">${nd.title}</div><div class="ex-meta">${DAY_SHORT[dow(next)]} ${fmtShort(next)}${nd.time?' · '+nd.time:nd.dur?' · '+nd.dur+' min':''}</div></div>
+      </div>`;
+    }
+  }
+  return `<div class="card" style="text-align:center;padding:32px 16px">
+    <div style="font-size:56px;margin-bottom:12px">${data.emoji||'😴'}</div>
+    <div style="font-size:20px;font-weight:800;margin-bottom:8px">Journée de repos</div>
+    <div style="font-size:14px;color:var(--muted);max-width:280px;margin:0 auto">${msg}</div>
+  </div>
+  ${upcoming?`<div class="card"><div class="section-title">📌 Prochaines séances</div>${upcoming}</div>`:''}`;
+}
+
+function renderClubCard(data, str, type){
+  const isDone = S.done[str];
+  const isMatch = type === 'match';
+  const now = new Date();
+  const sessionHour = parseInt(data.time);
+  const today = str === todayStr();
+  let countdown = '';
+  if(today){
+    const sessionDate = new Date();
+    sessionDate.setHours(sessionHour,30,0,0);
+    const diff = sessionDate - now;
+    if(diff > 0){
+      const h = Math.floor(diff/3600000);
+      const m = Math.floor((diff%3600000)/60000);
+      countdown = `<div style="font-size:13px;color:var(--muted);margin-top:4px">${h>0?h+'h ':''} ${m}min avant le début</div>`;
+    }
+  }
+  return `<div class="session-hero ${type}">
+    <div class="hero-top">
+      <span class="badge b-${type}">${data.emoji} ${data.title}</span>
+      ${isDone?'<span style="color:var(--green);font-size:13px;font-weight:700">✓ Validé</span>':''}
+    </div>
+    <div class="hero-time">${data.time}</div>
+    ${data.endTime?`<div class="hero-dur">→ ${data.endTime}</div>`:''}
+    ${countdown}
+  </div>
+  <div class="tips-card ${isMatch?'match':''}">
+    <div class="tips-title">${isMatch?'🍽️ Protocole match':'💡 Conseils séance'}</div>
+    <ul class="tips-list">${data.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  </div>
+  <button class="btn-done-session ${isDone?'':'btn-primary'}" id="btn-validate" ${isDone?'disabled':''}>
+    ${isDone?'✅ Séance validée':'✓ Marquer comme fait'}
+  </button>`;
+}
+
+function renderWorkoutCard(data, str){
+  const isDone = S.done[str];
+  const exs = data.exs || [];
+  const checks = S.done[str+'_checks'] || {};
+  const allDone = exs.length > 0 && exs.every((_,i)=>checks[i]);
+
+  let exRows = '';
+  exs.forEach((ex,i)=>{
+    const e = EX[ex.id];
+    if(!e) return;
+    const done = checks[i];
+    let meta = '';
+    if(ex.s && ex.r) meta = `${ex.s} × ${ex.r} reps · repos ${ex.rest}s`;
+    else if(ex.s && ex.d) meta = `${ex.s} × ${ex.d}s · repos ${ex.rest}s`;
+    else if(ex.d) meta = `${ex.d} min${ex.note?' · '+ex.note:''}`;
+    else if(ex.r && !ex.s) meta = `${ex.r} cycles${ex.note?' · '+ex.note:''}`;
+
+    exRows += `<div class="ex-row">
+      <div class="ex-ico ic-${e.cat}" onclick="showExercise('${ex.id}')">${e.emoji}</div>
+      <div class="ex-info" onclick="showExercise('${ex.id}')">
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-meta">${meta}</div>
+      </div>
+      <div class="ex-actions">
+        <button class="btn btn-timer btn-sm" onclick="openSmartTimer('${ex.id}',${ex.s||0},${ex.r||0},${ex.d||0},${ex.rest||0})">⏱</button>
+        <div class="check-circle ${done?'done':''}" data-check="${i}" onclick="toggleCheck('${str}',${i})">
+          ${done?'✓':''}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  return `<div class="session-hero ${data.type}">
+    <div class="hero-top">
+      <span class="badge b-${data.type}">${data.emoji} ${data.title}</span>
+      ${isDone?'<span style="color:var(--green);font-size:13px;font-weight:700">✓ Terminée</span>':''}
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+      <div><div style="font-size:13px;color:var(--muted)">Durée estimée</div><div style="font-size:24px;font-weight:900">${data.dur} min</div></div>
+      <div><div style="font-size:13px;color:var(--muted)">Exercices</div><div style="font-size:24px;font-weight:900">${exs.length}</div></div>
+    </div>
+    ${data.note?`<div class="hero-note">💡 ${data.note}</div>`:''}
+  </div>
+  <div class="card">
+    <div class="section-title">Programme de la séance</div>
+    ${exRows}
+  </div>
+  <button class="btn-done-session" id="btn-validate" ${!allDone&&!isDone?'disabled':isDone?'disabled':''}>
+    ${isDone?'✅ Séance terminée':'✓ Valider la séance'}
+  </button>`;
+}
+
+function bindTodayEvents(str, data){
+  document.getElementById('btn-validate')?.addEventListener('click', ()=>{
+    S.done[str] = true;
+    save();
+    const msgs = {
+      force:['💪 Force en hausse !','Continue comme ça et tu seras inarrêtable.'],
+      cardio:['🏃 Cardio en construction !','Tu viens de faire ce que la plupart ne font pas.'],
+      mobilite:['🧘 Corps assoupli !','La mobilité c\'est ce qui te garde en forme sur la durée.'],
+      recuperation:['😌 Récupération faite !','Les muscles se reconstruisent pendant le repos.'],
+      club:['⚽ Entraînement validé !','Chaque séance te rapproche du niveau que tu veux atteindre.'],
+      match:['🏆 Match joué !','Quel que soit le résultat, tu as progressé. Note-le dans ton journal.'],
+      technique:['⚽ Technique renforcée !','La répétition construit l\'automatisme. Ton toucher de balle progresse.'],
+      vitesse:['💨 Explosivité en hausse !','Ces sprints font la différence sur le terrain.'],
+      repos_actif:['🌿 Récupération active faite !','Le corps se reconstruit. Demain tu seras plus fort.'],
+      mental:['🧠 Mental travaillé !','La préparation mentale est ce qui sépare les bons joueurs des grands.']
+    };
+    const [title, sub] = msgs[data.type] || ['✅ Fait !','Séance validée.'];
+    document.getElementById('celeb-icon').textContent = data.emoji || '🎉';
+    document.getElementById('celeb-title').textContent = title;
+    document.getElementById('celeb-sub').textContent = sub;
+    openModal('modal-complete');
+    renderToday();
+  });
+}
+
+function toggleCheck(str, idx){
+  if(!S.done[str+'_checks']) S.done[str+'_checks'] = {};
+  S.done[str+'_checks'][idx] = !S.done[str+'_checks'][idx];
+  save();
+  renderToday();
+}
+
+// ══════════════════════════════════════════════
+// RENDER PROGRAM
+// ══════════════════════════════════════════════
+function renderProgram(){
+  const el = document.getElementById('view-program');
+  const today = todayStr();
+  const baseWeekMon = getWeekMonday(today, programWeekOffset);
+  const days = Array.from({length:7}, (_,i) => addDays(baseWeekMon, i));
+
+  const prevBtn = `<button class="btn btn-ghost btn-sm" onclick="changeWeek(-1)">← Préc.</button>`;
+  const nextBtn = `<button class="btn btn-ghost btn-sm" onclick="changeWeek(1)">Suiv. →</button>`;
+
+  // Week grid
+  let grid = '<div class="week-grid">';
+  days.forEach(str=>{
+    const d = getDayData(str);
+    const isToday = str === today;
+    const isDone = S.done[str];
+    const isPast = str < today;
+    const classes = ['day-cell', isToday?'today':'', isDone?'completed':'', isPast&&!isDone&&str!==today?'past':''].filter(Boolean).join(' ');
+    grid += `<div class="${classes}" onclick="selectProgramDay('${str}')">
+      <div class="day-lbl">${DAY_SHORT[dow(str)]}</div>
+      <div class="day-num">${parseInt(str.split('-')[2])}</div>
+      <div class="day-dot dot-${d.type}"></div>
+    </div>`;
+  });
+  grid += '</div>';
+
+  // Selected day detail
+  const selStr = window._selDay || today;
+  const selData = getDayData(selStr);
+  let detail = renderDayDetail(selStr, selData);
+
+  const wn = weekNum(days[0]);
+  const phase = PHASES[Math.min(wn-1,7)];
+
+  el.innerHTML = `
+    <div class="week-nav">
+      ${prevBtn}
+      <h2>Semaine ${wn > 0 && wn <= 8 ? wn+'/8' : '—'}</h2>
+      ${nextBtn}
+    </div>
+    ${phase?`<div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding:10px 12px;background:var(--bg2);border-radius:var(--rs);border:1px solid var(--border)">${phase.name} — ${phase.desc}</div>`:''}
+    ${grid}
+    <div id="prog-day-detail">${detail}</div>
+  `;
+}
+
+function renderDayDetail(str, data){
+  if(!data) return '';
+  const isDone = S.done[str];
+  const isToday = str === todayStr();
+  let html = `<div class="day-detail-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <span class="badge b-${data.type}">${data.emoji||''} ${data.title}</span>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">${fmtDate(str).replace(/^\w/,c=>c.toUpperCase())}</div>
+      </div>
+      ${isDone?'<span style="color:var(--green);font-weight:700;font-size:13px">✓ Fait</span>':''}
+    </div>`;
+
+  if(data.time) html += `<div style="font-size:28px;font-weight:900;color:var(--${data.type==='match'?'amber':'blue'})">${data.time}</div>`;
+  if(data.note) html += `<div style="font-size:13px;color:var(--muted);margin:8px 0;font-style:italic">💡 ${data.note}</div>`;
+  if(data.dur) html += `<div style="font-size:13px;color:var(--muted)">⏱ Durée estimée : <strong style="color:var(--text)">${data.dur} min</strong></div>`;
+
+  if(data.exs?.length){
+    html += `<div style="margin-top:12px">`;
+    data.exs.forEach(ex=>{
+      const e = EX[ex.id];
+      if(!e) return;
+      let meta = '';
+      if(ex.s && ex.r) meta = `${ex.s}×${ex.r} reps`;
+      else if(ex.s && ex.d) meta = `${ex.s}×${ex.d}s`;
+      else if(ex.d) meta = `${ex.d} min`;
+      html += `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span>${e.emoji}</span>
+        <span style="flex:1;font-size:14px">${e.name}</span>
+        <span style="font-size:12px;color:var(--muted)">${meta}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if(data.tips?.length){
+    html += `<ul class="tips-list" style="margin-top:10px">${data.tips.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  }
+
+  if(isToday){
+    html += `<button class="btn btn-primary btn-full" style="margin-top:14px" onclick="navigate('today')">📅 Voir la fiche du jour →</button>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function selectProgramDay(str){
+  window._selDay = str;
+  document.getElementById('prog-day-detail').innerHTML = renderDayDetail(str, getDayData(str));
+}
+
+function changeWeek(delta){
+  programWeekOffset += delta;
+  window._selDay = null;
+  renderProgram();
+}
+
+function getWeekMonday(dateStr, offset){
+  const d = new Date(dateStr+'T12:00:00');
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff + offset * 7);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════════
+// RENDER EXERCISES
+// ══════════════════════════════════════════════
+function renderExercises(){
+  const el = document.getElementById('view-exercises');
+  const cats = [{id:'all',label:'Tous'},{id:'technique',label:'⚽ Technique'},{id:'vitesse',label:'💨 Vitesse'},{id:'force',label:'💪 Force'},{id:'cardio',label:'🏃 Cardio'},{id:'mobilite',label:'🧘 Mobilité'},{id:'recuperation',label:'💆 Récup'},{id:'repos_actif',label:'🌿 Repos actif'},{id:'mental',label:'🧠 Mental'}];
+
+  const catTabs = cats.map(c=>`<button class="cat-tab ${exFilter===c.id?'active':''}" onclick="setExFilter('${c.id}')">${c.label}</button>`).join('');
+
+  const filtered = Object.entries(EX).filter(([id,e])=>{
+    if(exFilter !== 'all' && e.cat !== exFilter) return false;
+    if(exSearch && !e.name.toLowerCase().includes(exSearch.toLowerCase()) && !e.muscles.toLowerCase().includes(exSearch.toLowerCase())) return false;
+    return true;
+  });
+
+  const rows = filtered.map(([id,e])=>`
+    <div class="ex-row" onclick="showExercise('${id}')">
+      <div class="ex-ico ic-${e.cat}">${e.emoji}</div>
+      <div class="ex-info">
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-meta">${e.muscles}</div>
+      </div>
+      <span style="color:var(--dim);font-size:18px">›</span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="search-bar">
+      <span style="color:var(--dim)">🔍</span>
+      <input type="text" placeholder="Rechercher un exercice…" value="${exSearch}" id="ex-search" oninput="setExSearch(this.value)">
+    </div>
+    <div class="cat-tabs">${catTabs}</div>
+    <div class="card" style="padding:4px 12px">
+      ${rows || '<div style="text-align:center;padding:24px;color:var(--muted)">Aucun exercice trouvé</div>'}
+    </div>
+  `;
+}
+
+function setExFilter(f){ exFilter=f; renderExercises(); }
+function setExSearch(v){ exSearch=v; renderExercises(); }
+
+// ══════════════════════════════════════════════
+// RENDER STATS
+// ══════════════════════════════════════════════
+function renderStats(){
+  const el = document.getElementById('view-stats');
+  const today = todayStr();
+  const wn = weekNum(today);
+
+  // Count sessions this week
+  const weekMon = getWeekMonday(today, 0);
+  let weekDone = 0, weekPlanned = 0;
+  for(let i=0;i<7;i++){
+    const str = addDays(weekMon, i);
+    const d = getDayData(str);
+    if(d.type !== 'rest'){ weekPlanned++; if(S.done[str]) weekDone++; }
+  }
+
+  // Total done
+  const totalDone = Object.keys(S.done).filter(k=>!k.includes('_checks') && S.done[k]).length;
+
+  // Streak
+  let streak = 0;
+  let check = today;
+  // eslint-disable-next-line no-constant-condition
+  while(true){
+    const d = getDayData(check);
+    if(d.type === 'rest'){ check = addDays(check,-1); continue; }
+    if(S.done[check]){ streak++; check = addDays(check,-1); }
+    else break;
+  }
+
+  // Heatmap (last 30 days)
+  let heatmap = '<div class="heatmap">';
+  for(let i=29;i>=0;i--){
+    const str = addDays(today,-i);
+    const d = getDayData(str);
+    const isToday = str === today;
+    const cls = isToday ? 'hm-cell today' : (S.done[str]&&d.type!=='rest') ? 'hm-cell done' : 'hm-cell';
+    heatmap += `<div class="${cls}" title="${fmtShort(str)}"></div>`;
+  }
+  heatmap += '</div>';
+
+  // Progress
+  const progPct = Math.round((wn-1)/8*100 + weekDone/Math.max(weekPlanned,1)*100/8);
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">${streak}</div><div class="stat-lbl">🔥 Série</div></div>
+      <div class="stat-box"><div class="stat-val">${totalDone}</div><div class="stat-lbl">✅ Séances</div></div>
+      <div class="stat-box"><div class="stat-val">${weekDone}/${weekPlanned}</div><div class="stat-lbl">Cette semaine</div></div>
+      <div class="stat-box"><div class="stat-val">S${wn}</div><div class="stat-lbl">📅 Semaine</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Progression du programme</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span style="color:var(--muted)">Semaine ${wn} / 8</span>
+        <span style="color:var(--green);font-weight:700">${Math.min(progPct,100)}%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(progPct,100)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px">
+        ${PHASES.map((p,i)=>`<div style="width:11%;text-align:center">
+          <div style="height:8px;border-radius:3px;background:${i<wn-1?'var(--green)':i===wn-1?'rgba(34,197,94,.4)':'var(--bg3)'};margin-bottom:3px"></div>
+          <div style="font-size:8px;color:var(--dim)">S${i+1}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Activité 30 derniers jours</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:8px"><span>Il y a 30 jours</span><span>Aujourd'hui</span></div>
+      ${heatmap}
+      <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--green);border-radius:2px;margin-right:4px;opacity:.8"></span>Séance faite</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--bg3);border-radius:2px;margin-right:4px"></span>Non faite</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Cette semaine</div>
+      ${renderWeekSummary()}
+    </div>
+
+    <button class="btn btn-ghost btn-full btn-sm" style="margin-top:8px;color:var(--red);border-color:rgba(239,68,68,.3)" onclick="confirmReset()">
+      ⚠️ Réinitialiser le programme
+    </button>
+  `;
+}
+
+function renderWeekSummary(){
+  const today = todayStr();
+  const weekMon = getWeekMonday(today, 0);
+  let rows = '';
+  for(let i=0;i<7;i++){
+    const str = addDays(weekMon, i);
+    const d = getDayData(str);
+    const isDone = S.done[str];
+    const isToday = str === today;
+    rows += `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);${i===6?'border:none':''}">
+      <div style="width:36px;text-align:center;font-size:11px;font-weight:700;color:${isToday?'var(--green)':'var(--muted)'}">${DAY_SHORT[dow(str)]}</div>
+      <div style="flex:1;font-size:14px;${d.type==='rest'?'color:var(--dim)':''}">${d.emoji||''} ${d.title}</div>
+      ${d.type!=='rest'?`<div style="font-size:20px">${isDone?'✅':isToday?'▶️':'⬜'}</div>`:`<div style="font-size:13px;color:var(--dim)">—</div>`}
+    </div>`;
+  }
+  return rows;
+}
+
+// ══════════════════════════════════════════════
+// EXERCISE DETAIL MODAL
+// ══════════════════════════════════════════════
+function showExercise(id){
+  const e = EX[id];
+  if(!e) return;
+  const catLabel = {force:'Force',cardio:'Cardio',mobilite:'Mobilité',recuperation:'Récupération',technique:'Technique',vitesse:'Vitesse',repos_actif:'Repos actif',mental:'Mental'}[e.cat]||e.cat;
+  document.getElementById('modal-ex-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div class="ex-ico ic-${e.cat}" style="width:52px;height:52px;font-size:28px;border-radius:12px">${e.emoji}</div>
+      <div>
+        <div class="modal-title">${e.name}</div>
+        <div class="modal-muscles"><span class="badge b-${e.cat}" style="margin-right:6px">${catLabel}</span>${e.muscles}</div>
+      </div>
+    </div>
+    <div class="section-title">Comment faire</div>
+    <ol class="inst-list">
+      ${e.inst.map((s,i)=>`<li><div class="inst-num">${i+1}</div><div>${s}</div></li>`).join('')}
+    </ol>
+    <div class="conseil-box"><strong>💡 Conseil</strong>${e.conseil}</div>
+  `;
+  openModal('modal-ex');
+}
+
+// ══════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let timerCountdown = false;
+let timerTotal = 0;
+
+function openTimer(seconds, label){
+  timerTotal = seconds;
+  timerSeconds = seconds;
+  timerRunning = false;
+  timerCountdown = true;
+  document.getElementById('timer-label').textContent = label || 'Chrono';
+  updateTimerDisplay();
+  document.getElementById('btn-timer-start').textContent = '▶ Démarrer';
+  openModal('modal-timer');
+}
+
+function timerToggle(){
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('btn-timer-start').textContent = '▶ Reprendre';
+  } else {
+    timerRunning = true;
+    document.getElementById('btn-timer-start').textContent = '⏸ Pause';
+    timerInterval = setInterval(()=>{
+      if(timerCountdown){
+        timerSeconds--;
+        if(timerSeconds <= 0){
+          timerSeconds = 0;
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('btn-timer-start').textContent = '▶ Relancer';
+          document.getElementById('timer-display').className = 'timer-display fin';
+          try{ new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAA==').play(); } catch(e){}
+        }
+      } else {
+        timerSeconds++;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+}
+
+function timerReset(){
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = timerCountdown ? timerTotal : 0;
+  document.getElementById('btn-timer-start').textContent = '▶ Démarrer';
+  document.getElementById('timer-display').className = 'timer-display';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay(){
+  const m = Math.floor(Math.abs(timerSeconds)/60);
+  const s = Math.abs(timerSeconds)%60;
+  document.getElementById('timer-display').textContent = `${m}:${String(s).padStart(2,'0')}`;
+  if(timerCountdown){
+    const el = document.getElementById('timer-display');
+    if(timerSeconds <= 5 && timerSeconds > 0) el.className = 'timer-display warn';
+    else if(timerSeconds <= 0) el.className = 'timer-display fin';
+    else el.className = 'timer-display';
+  }
+}
+
+// ══════════════════════════════════════════════
+// SMART MULTI-PHASE TIMER
+// ══════════════════════════════════════════════
+let _smt = {phases:[],cur:0,sec:0,total:0,running:false,interval:null,exName:''};
+
+function _smtBuildPhases(id,s,r,d,rest){
+  const ph=[];
+  // ── Interval exercises ──
+  if(id==='frac_30'){
+    const n=r||8;
+    for(let i=0;i<n;i++){
+      ph.push({label:'🔥 Effort',sec:30,type:'effort',group:`Cycle ${i+1} / ${n}`,dot:i,dots:n,next:i<n-1?{label:'💨 Récupération',sec:30}:null});
+      if(i<n-1) ph.push({label:'💨 Récupération',sec:30,type:'rest',group:`Cycle ${i+1} / ${n}`,dot:i,dots:n,next:{label:'🔥 Effort',sec:30}});
+    }
+  } else if(id==='frac_1'){
+    const n=r||6;
+    for(let i=0;i<n;i++){
+      ph.push({label:'🔥 Effort',sec:60,type:'effort',group:`Cycle ${i+1} / ${n}`,dot:i,dots:n,next:i<n-1?{label:'💨 Récupération',sec:60}:null});
+      if(i<n-1) ph.push({label:'💨 Récupération',sec:60,type:'rest',group:`Cycle ${i+1} / ${n}`,dot:i,dots:n,next:{label:'🔥 Effort',sec:60}});
+    }
+  // ── Sets × duration (d = seconds) ──
+  } else if(s&&d){
+    for(let i=0;i<s;i++){
+      ph.push({label:'💪 Maintien',sec:d,type:'effort',group:`Série ${i+1} / ${s}`,dot:i,dots:s,next:i<s-1&&rest?{label:'😮‍💨 Repos',sec:rest}:null});
+      if(i<s-1&&rest) ph.push({label:'😮‍💨 Repos',sec:rest,type:'rest',group:`Série ${i+1} / ${s}`,dot:i,dots:s,next:{label:'💪 Maintien',sec:d}});
+    }
+  // ── Sets × reps ──
+  } else if(s&&r){
+    for(let i=0;i<s;i++){
+      ph.push({label:'💪 Série',sec:null,type:'reps',reps:r,group:`Série ${i+1} / ${s}`,dot:i,dots:s,next:i<s-1&&rest?{label:'😮‍💨 Repos',sec:rest}:null});
+      if(i<s-1&&rest) ph.push({label:'😮‍💨 Repos',sec:rest,type:'rest',group:`Série ${i+1} / ${s}`,dot:i,dots:s,next:{label:'💪 Série',sec:null}});
+    }
+  // ── Duration only (d = minutes) ──
+  } else if(d){
+    ph.push({label:'⏱ En cours',sec:d*60,type:'effort',group:`${d} min`,dot:0,dots:1,next:null});
+  // ── Generic cycles ──
+  } else if(r){
+    for(let i=0;i<r;i++){
+      ph.push({label:'▶ Cycle',sec:null,type:'reps',reps:1,group:`Cycle ${i+1} / ${r}`,dot:i,dots:r,next:i<r-1&&rest?{label:'😮‍💨 Repos',sec:rest}:null});
+      if(i<r-1&&rest) ph.push({label:'😮‍💨 Repos',sec:rest,type:'rest',group:`Cycle ${i+1} / ${r}`,dot:i,dots:r,next:{label:'▶ Cycle',sec:null}});
+    }
+  }
+  return ph;
+}
+
+function openSmartTimer(id,s,r,d,rest){
+  const e=EX[id];
+  _smt.exName=e?e.name:'Exercice';
+  _smt.phases=_smtBuildPhases(id,s,r,d,rest);
+  if(!_smt.phases.length){openTimer(rest||30,'Repos');return;}
+  _smt.cur=0;
+  clearInterval(_smt.interval);
+  _smt.running=false;
+  _smtLoadPhase(0);
+  _smtRender();
+  openModal('modal-smart-timer');
+  // Auto-start non-reps phases
+  if(_smt.phases[0].type!=='reps') setTimeout(()=>_smtStart(),500);
+}
+
+function _smtLoadPhase(i){
+  const p=_smt.phases[i];
+  _smt.sec=p.sec||0;
+  _smt.total=p.sec||0;
+}
+
+function _smtRender(){
+  const p=_smt.phases[_smt.cur];
+  if(!p) return;
+  document.getElementById('smt-name').textContent=_smt.exName;
+  document.getElementById('smt-group').textContent=p.group||'';
+
+  // Dots (max 12)
+  const show=Math.min(p.dots,12);
+  let dotsHTML='';
+  for(let i=0;i<show;i++){
+    let c='smt-dot';
+    if(i<p.dot) c+=' done';
+    else if(i===p.dot) c+=' active';
+    dotsHTML+=`<div class="${c}"></div>`;
+  }
+  document.getElementById('smt-dots').innerHTML=dotsHTML;
+
+  // Badge
+  const badge=document.getElementById('smt-badge');
+  badge.textContent=p.label;
+  badge.className='smt-badge '+p.type;
+
+  // Blocks
+  const autoBlock=document.getElementById('smt-auto-block');
+  const repsBlock=document.getElementById('smt-reps-block');
+  const pauseBtn=document.getElementById('smt-pause-btn');
+
+  if(p.type==='reps'){
+    autoBlock.style.display='none';
+    repsBlock.style.display='block';
+    document.getElementById('smt-reps-num').textContent=p.reps||1;
+    const isLast=_smt.cur+1>=_smt.phases.length;
+    document.getElementById('smt-done-btn').textContent=isLast?'✓ Exercice terminé !':'✓ Série terminée →';
+    pauseBtn.textContent='— En attente';
+    pauseBtn.disabled=true;
+  } else {
+    autoBlock.style.display='block';
+    repsBlock.style.display='none';
+    pauseBtn.disabled=false;
+    pauseBtn.textContent=_smt.running?'⏸ Pause':'▶ Démarrer';
+    _smtUpdateDisplay();
+  }
+
+  // Next phase preview
+  const nextEl=document.getElementById('smt-next');
+  if(p.next){
+    const ns=p.next.sec;
+    nextEl.textContent=ns?`Suivant → ${p.next.label} (${ns>=60?Math.floor(ns/60)+'min':ns+'s'})`:
+      `Suivant → ${p.next.label}`;
+  } else {
+    nextEl.textContent=_smt.cur+1>=_smt.phases.length?'🏁 Dernière phase !':'';
+  }
+}
+
+function _smtStart(){
+  if(_smt.running) return;
+  const p=_smt.phases[_smt.cur];
+  if(!p||p.type==='reps') return;
+  _smt.running=true;
+  document.getElementById('smt-pause-btn').textContent='⏸ Pause';
+  _smt.interval=setInterval(_smtTick,1000);
+}
+
+function _smtTick(){
+  _smt.sec--;
+  _smtUpdateDisplay();
+  if(_smt.sec<=0){
+    clearInterval(_smt.interval);
+    _smt.running=false;
+    // Brief beep
+    try{const a=new AudioContext();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(0.3,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.3);o.start();o.stop(a.currentTime+0.3);}catch(e){}
+    _smtAdvance();
+  }
+}
+
+function _smtUpdateDisplay(){
+  const m=Math.floor(Math.abs(_smt.sec)/60);
+  const s=Math.abs(_smt.sec)%60;
+  const disp=document.getElementById('smt-display');
+  if(!disp) return;
+  disp.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  const pct=_smt.total>0?(_smt.sec/_smt.total)*100:0;
+  const prog=document.getElementById('smt-prog');
+  if(prog) prog.style.width=Math.max(pct,0)+'%';
+  if(_smt.sec<=5&&_smt.sec>0) disp.className='timer-display warn';
+  else if(_smt.sec<=0) disp.className='timer-display fin';
+  else disp.className='timer-display';
+}
+
+function _smtAdvance(){
+  const next=_smt.cur+1;
+  if(next>=_smt.phases.length){_smtDone();return;}
+  _smt.cur=next;
+  _smtLoadPhase(_smt.cur);
+  _smtRender();
+  if(_smt.phases[_smt.cur].type!=='reps') setTimeout(()=>_smtStart(),800);
+}
+
+function _smtDone(){
+  clearInterval(_smt.interval);
+  _smt.running=false;
+  const disp=document.getElementById('smt-display');
+  if(disp){disp.textContent='✓';disp.className='timer-display fin';}
+  document.getElementById('smt-group').textContent='✅ Exercice terminé !';
+  document.getElementById('smt-next').textContent='';
+  document.querySelectorAll('.smt-dot').forEach(d=>d.classList.add('done'));
+  const pb=document.getElementById('smt-pause-btn');
+  pb.textContent='✓ Terminé';
+  pb.disabled=true;
+  // Double beep for completion
+  try{const a=new AudioContext();[0,0.35].forEach(t=>{const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=1046;g.gain.setValueAtTime(0.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3);});}catch(e){}
+}
+
+function smtToggle(){
+  if(_smt.running){
+    clearInterval(_smt.interval);
+    _smt.running=false;
+    document.getElementById('smt-pause-btn').textContent='▶ Reprendre';
+  } else _smtStart();
+}
+function smtSkip(){clearInterval(_smt.interval);_smt.running=false;_smtAdvance();}
+function smtRepsDone(){_smtAdvance();}
+function smtClose(){clearInterval(_smt.interval);_smt.running=false;closeModal('modal-smart-timer');}
+
+// ══════════════════════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════════════════════
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id === 'modal-timer'){ clearInterval(timerInterval); timerRunning = false; }
+  if(id === 'modal-smart-timer'){ clearInterval(_smt.interval); _smt.running = false; }
+}
+
+document.querySelectorAll('.modal-ov').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) closeModal(ov.id); });
+});
+
+// ══════════════════════════════════════════════
+// RESET
+// ══════════════════════════════════════════════
+function confirmReset(){
+  if(confirm('Réinitialiser tout le programme ? Toutes les séances validées seront effacées.')){
+    localStorage.removeItem(KEY);
+    S = defaults();
+    document.getElementById('screen-app').style.display = 'none';
+    document.getElementById('screen-setup').style.display = 'flex';
+    document.getElementById('setup-date').value = todayStr();
+  }
+}
+
+// ══════════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════════
+document.getElementById('setup-date').value = todayStr();
+
+document.getElementById('btn-start').addEventListener('click', ()=>{
+  const d = document.getElementById('setup-date').value;
+  if(!d){ alert('Choisir une date de départ.'); return; }
+  S.startDate = d;
+  S.setup = true;
+  save();
+  startApp();
+});
+
+// ══════════════════════════════════════════════
+// NAV EVENTS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>navigate(btn.dataset.view));
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function startApp(){
+  document.getElementById('screen-setup').style.display = 'none';
+  document.getElementById('screen-app').style.display = 'flex';
+  navigate('today');
+}
+
+function init(){
+  if(S.setup && S.startDate){
+    startApp();
+  } else {
+    document.getElementById('screen-setup').style.display = 'flex';
+  }
+  // Register Service Worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+
+init();
+</script>
+</body>
+</html>

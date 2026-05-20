@@ -1,0 +1,17 @@
+{
+  "name": "FootFit — Programme Football",
+  "short_name": "FootFit",
+  "description": "Programme football 8 semaines — Technique, Physique, Mental",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#22c55e",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "maskable" }
+  ],
+  "categories": ["sports", "health", "fitness"],
+  "screenshots": []
+}
